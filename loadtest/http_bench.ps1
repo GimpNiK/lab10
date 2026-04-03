@@ -31,7 +31,10 @@ if ($null -ne $wrk) {
   & $ab.Source -n$Requests -c$Concurrency $fastapiUrl *> $fastOut
   & $ab.Source -n$Requests -c$Concurrency $ginUrl *> $ginOut
 } else {
-  throw "wrk или ab не найдены в PATH. Установите wrk/ApacheBench или добавьте в PATH."
+  Write-Host "wrk/ab not found. Using Python fallback benchmark..."
+  $py = Join-Path $PSScriptRoot "http_fallback_bench.py"
+  & python $py --url $fastapiUrl --requests $Requests --concurrency $Concurrency --timeout 5.0 --out $fastOut
+  & python $py --url $ginUrl --requests $Requests --concurrency $Concurrency --timeout 5.0 --out $ginOut
 }
 
 Write-Host "Done."
