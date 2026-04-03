@@ -1,0 +1,51 @@
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+env/
+venv/
+.venv/
+.env
+*.egg-info/
+dist/
+build/
+
+# Go
+vendor/
+go.work
+*.prof
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+*.log
+
+# Results
+results/
+*.json
+benchmark_results/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
