@@ -30,7 +30,7 @@ go.work
 .coverage
 htmlcov/
 *.cover
-*.log
+
 
 # Results
 results/
