@@ -1,0 +1,5 @@
+2026-04-03T11:26:51.2268397+03:00 | commit d2dd5f8 | HTTP: FastAPI->Go /api/echo; Gin /api/echo + /openapi.json; WS chat /ws 
+2026-04-03T11:31:18.8907492+03:00 | commit f38258b | Added Python WS client (ws_client.py) and HTTP benchmark script (loadtest/http_bench.ps1)
+2026-04-03T11:35:39.2936898+03:00 | commit e1c494e | Unit tests (Go + pytest) + memory monitor (psutil)
+2026-04-03T11:37:10.5943442+03:00 | commit 16a88d0 | Updated loadtest README with memory (monitor_memory) steps
+2026-04-03T11:40:53.9163800+03:00 | commit adab432 | Added Python fallback HTTP benchmark when wrk/ab absent

@@ -34,7 +34,6 @@ htmlcov/
 
 # Results
 results/
-*.json
 benchmark_results/
 
 # IDE

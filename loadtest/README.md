@@ -1,29 +1,71 @@
-## HTTP бенчмарки (FastAPI vs Gin)
+## Performance Testing (FastAPI vs Gin)
 
-Цель: сравнить время ответа на одинаковом эндпоинте:
-- FastAPI: `GET http://localhost:8000/api/echo?msg=test`
-- Gin: `GET http://localhost:8081/api/echo?msg=test`
+This folder contains scripts for the lab tasks:
+- compare response speed under load;
+- prepare performance test artifacts;
+- compare memory usage during load.
 
-Скрипт: `http_bench.ps1`
+### Endpoints under test
+- FastAPI: `GET /api/echo?msg=test` (default port `8000`)
+- Gin: `GET /api/echo?msg=test` (default port `8081`)
 
-Перед запуском:
-1. Запустите Gin (Go): `go run ./main.go` в папке `go/`
-2. Запустите FastAPI: `python -m uvicorn app.main:app --port 8000` в папке `python/`
+## 1) Windows load test (`wrk/ab`) - `http_bench.ps1`
 
-Примечание:
-- Скрипт сначала пытается использовать `wrk`, если он установлен.
-- Иначе пробует `ab`.
-- Если ни `wrk`, ни `ab` нет, скрипт использует Python fallback: `http_fallback_bench.py` (async/httpx).
+Script: `http_bench.ps1`
 
-## Память (RSS/VMS)
+It tries tools in this order:
+1. `wrk` (preferred)
+2. `ab` (ApacheBench)
+3. Python fallback (`http_fallback_bench.py`) if neither `wrk` nor `ab` is available
 
-Чтобы сравнить потребление памяти под нагрузкой:
-1. Запустите оба сервиса (как в разделе “Перед запуском”).
-2. Определите PID процессов `FastAPI` и `Gin` (например, в `Диспетчере задач`).
-3. Во время прогона `http_bench.ps1` запустите:
-   `python scripts/monitor_memory.py --pids <PID_FASTAPI>,<PID_GIN> --interval 0.5 --duration <D> --out memory.csv`
+### Run
+```powershell
+powershell -File .\loadtest\http_bench.ps1
+```
 
-Где `<D>` — длительность нагрузки (например, `10` для `wrk -d10s`).
+Custom params:
+```powershell
+powershell -File .\loadtest\http_bench.ps1 -Duration 15s -Threads 8 -Connections 100 -Requests 30000 -Concurrency 200
+```
 
-Скрипт сохранит CSV с выборками `rss_mb`/`vms_mb`. Дальше можно вручную построить график или сравнить среднее/максимум.
+Results are saved to: `loadtest/results/`
+
+## 2) WSL load test (`wrk`) - `bench_fastapi_vs_gin.sh`
+
+Script: `bench_fastapi_vs_gin.sh`
+
+### Run inside WSL
+```bash
+cd /mnt/c/Users/ПК/Desktop/lab10/loadtest
+chmod +x bench_fastapi_vs_gin.sh
+./bench_fastapi_vs_gin.sh
+```
+
+With custom params:
+```bash
+HOST=localhost DURATION=20s THREADS=8 CONNECTIONS=100 ./bench_fastapi_vs_gin.sh
+```
+
+## 3) Structured WSL benchmark output - `wsl_wrk_perf.py`
+
+Script runs `wrk` from WSL and writes:
+- raw outputs for each host/service pair;
+- summary JSON.
+
+### Run
+```powershell
+cd .\loadtest
+python wsl_wrk_perf.py --duration 10s --threads 4 --connections 50
+```
+
+## 4) Memory sampling during load
+
+Script: `python/scripts/monitor_memory.py`
+
+### Run (example)
+```powershell
+python .\python\scripts\monitor_memory.py --pids 1234,5678 --interval 0.5 --duration 20 --out .\loadtest\results\memory_samples.csv
+```
+
+Then compare RSS/VMS values between FastAPI and Gin.
 

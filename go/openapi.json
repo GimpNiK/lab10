@@ -1,0 +1,70 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Lab10 Gin API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/echo": {
+      "get": {
+        "summary": "Echo message",
+        "parameters": [
+          {
+            "name": "msg",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EchoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ws": {
+      "get": {
+        "summary": "WebSocket chat endpoint (upgrade)",
+        "responses": {
+          "101": {
+            "description": "Switching Protocols"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EchoResponse": {
+        "type": "object",
+        "properties": {
+          "echo": {
+            "type": "string"
+          },
+          "service": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "echo",
+          "service",
+          "time"
+        ]
+      }
+    }
+  }
+}
+
