@@ -27,10 +27,18 @@ func main() {
 	}
 
 	router := gin.New()
-	router.Use(gin.Recovery())
-
 	hub := NewHub()
 	go hub.Run()
+	router = setupRouter(hub)
+
+	if err := router.Run(":" + port); err != nil {
+		panic(err)
+	}
+}
+
+func setupRouter(hub *Hub) *gin.Engine {
+	router := gin.New()
+	router.Use(gin.Recovery())
 
 	router.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
@@ -58,9 +66,7 @@ func main() {
 		serveWS(hub, c.Writer, c.Request)
 	})
 
-	if err := router.Run(":" + port); err != nil {
-		panic(err)
-	}
+	return router
 }
 
 // ---------------- WebSocket chat ----------------
